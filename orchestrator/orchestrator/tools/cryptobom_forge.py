@@ -4,6 +4,14 @@
 2. ``codeql database analyze`` with the cryptography inventory queries that exist for the language,
 3. ``cryptobom generate`` on the SARIF output.
 
+``database analyze`` writes SARIF only for queries of the kinds SARIF can carry and stops with
+``Unknown kind "Table". [UNSUPPORTED_KIND]`` at anything else.  The Java inventory queries
+(``experimental/quantum/InventorySlices``) are almost all ``@kind table`` -- ``select <node>,
+<algorithm name>``, which is the shape of a problem query -- so step 2 sends the table queries through
+``codeql database run-queries`` instead and writes their results as SARIF with ``codeql bqrs interpret
+-t kind=problem``.  The forge reads only each result's location and code snippet, so it sees them like
+any other finding.
+
 Both the forge version (GitHub release of ``santandersecurityresearch/cryptobom-forge``) and the
 CodeQL bundle (``github/codeql-action`` ``codeql-bundle-v*`` tags, which ship the CLI *and* the query
 packs) are resolved to their newest versions and recorded, because the inventory queries -- not the
@@ -29,12 +37,15 @@ import glob
 import json
 import logging
 import os
+import re
 import shutil
 import sys
 import tarfile
 import zipfile
 from pathlib import Path
 from typing import Optional
+
+import yaml
 
 from .. import github
 from ..baseline import Case
@@ -57,6 +68,62 @@ FORGE_DEPENDENCIES = [
     "click>=8.0.0", "jsonschema>=2.0.0", "pyyaml>=3.10", "requests>=2.3.0",
     "cyclonedx-python-lib @ git+https://github.com/pre-quantum-research/cyclonedx-python-lib.git@cbom",
 ]
+
+# Query kinds that `codeql database analyze` cannot write as SARIF.  Table queries are evaluated
+# separately and their results interpreted as problems; graph queries and queries without a kind
+# have no such reading and are skipped with a note.
+TABLE_KINDS = frozenset({"table"})
+NO_SARIF_KINDS = frozenset({"graph"})
+
+_QLDOC = re.compile(r"/\*\*(.*?)\*/", re.S)
+_QLDOC_TAG = re.compile(r"^\s*\*?\s*@([\w.-]+)[ \t]+(\S.*?)\s*$")
+
+
+def query_metadata(path: Path) -> dict:
+    """The ``@tag value`` lines of a query's QLDoc comment (what `codeql resolve metadata` reads), first line only."""
+    try:
+        text = Path(path).read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return {}
+    match = _QLDOC.search(text)
+    meta: dict = {}
+    for line in match.group(1).splitlines() if match else []:
+        tag = _QLDOC_TAG.match(line)
+        if tag:
+            meta.setdefault(tag.group(1), tag.group(2))
+    return meta
+
+
+def _read_yaml(path: Path) -> dict:
+    try:
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except (OSError, yaml.YAMLError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def results_file(db: Path, query: Path) -> Optional[Path]:
+    """Where `codeql database run-queries` left a query's results: ``<db>/results/<pack name>/<path in pack>.bqrs``."""
+    rel, pack = Path(query.name).with_suffix(".bqrs"), None
+    for parent in query.parents:
+        manifest = next((parent / m for m in ("qlpack.yml", "codeql-pack.yml") if (parent / m).is_file()), None)
+        if manifest is not None:
+            rel, pack = query.relative_to(parent).with_suffix(".bqrs"), _read_yaml(manifest).get("name")
+            break
+    results = db / "results"
+    if pack and (results / str(pack) / rel).is_file():
+        return results / str(pack) / rel
+    # stored under another directory: found by its path inside the pack, unless that is ambiguous
+    found = [p for p in results.rglob(rel.name) if p.as_posix().endswith("/" + rel.as_posix())] \
+        if results.is_dir() else []
+    return found[0] if len(found) == 1 else None
+
+
+def source_archive(db: Path) -> tuple[Optional[Path], Optional[str]]:
+    """A finalised database's source archive and the source root its locations are relative to."""
+    archive = db / "src.zip" if (db / "src.zip").is_file() else db / "src" if (db / "src").is_dir() else None
+    prefix = _read_yaml(db / "codeql-database.yml").get("sourceLocationPrefix")
+    return archive, (str(prefix) if prefix else None)
 
 
 class CryptobomForgeAdapter(ToolAdapter):
@@ -239,6 +306,93 @@ class CryptobomForgeAdapter(ToolAdapter):
                 notes.append(f"query path {q} not found in {pack_root}; skipped")
         return paths, notes
 
+    def _plan_queries(self, exe: Path, paths: list, cwd: Path, env: dict, timeout: float,
+                      log_path: Path) -> tuple[list, list, list]:
+        """Sort the query paths by how their results become SARIF.
+
+        Returns ``(analyze, tables, notes)``: the arguments for `codeql database analyze` -- a path goes
+        in unchanged when all its queries have a kind SARIF carries, otherwise its other query files do --
+        and the ``(query file, metadata)`` pairs of the table queries.  A path `codeql resolve queries`
+        cannot list goes to `database analyze` as it is, which is what happened before."""
+        analyze: list = []
+        tables: list = []
+        notes: list = []
+        for path in paths:
+            res = run_command([str(exe), "resolve", "queries", "--format=json", str(path)], cwd=cwd, env=env,
+                              timeout=timeout, log_path=log_path)
+            listed = None
+            if res.ok:
+                try:
+                    listed = json.loads(res.stdout)
+                except ValueError:
+                    listed = None
+            if not isinstance(listed, list):
+                analyze.append(path)
+                notes.append(f"codeql resolve queries could not list {path}; passed to database analyze as is")
+                continue
+            files = [Path(p) for p in listed]
+            if not files:
+                notes.append(f"no queries in {path}; skipped")
+                continue
+            meta = {f: query_metadata(f) for f in files}
+            table = [f for f in files if meta[f].get("kind") in TABLE_KINDS]
+            unusable = [f for f in files if not meta[f].get("kind") or meta[f].get("kind") in NO_SARIF_KINDS]
+            for f in unusable:
+                notes.append(f"{meta[f].get('id') or f.name}: @kind {meta[f].get('kind') or '(none)'} "
+                             f"has no SARIF form; skipped")
+            if not table and not unusable:
+                analyze.append(path)
+            else:
+                analyze += [str(f) for f in files if f not in table and f not in unusable]
+                tables += [(f, meta[f]) for f in table]
+        return analyze, tables, notes
+
+    def _table_sarif(self, exe: Path, db: Path, tables: list, sarif_dir: Path, cwd: Path, env: dict,
+                     timeout: float, log_path: Path) -> tuple:
+        """Evaluate the table queries and write each one's results to ``sarif_dir`` as a problem query's SARIF.
+
+        Returns ``(failed command result or None, commands, notes, duration)``.  A query whose results do
+        not have the shape of a problem (``select <element>, <string>``) is skipped with a note."""
+        threads = self.codeql_opts.get("threads", 0)
+        res = run_command([str(exe), "database", "run-queries", str(db), *[str(q) for q, _ in tables],
+                           f"--threads={threads}"], cwd=cwd, env=env, timeout=timeout, log_path=log_path)
+        commands, notes, duration = [res.argv], [], res.duration_seconds
+        if not res.ok:
+            return res, commands, [f"codeql database run-queries failed: {res.summary(300)}"], duration
+        archive, prefix = source_archive(db)
+        converted = 0
+        for query, meta in tables:
+            qid = str(meta.get("id") or query.stem)
+            bqrs = results_file(db, query)
+            if bqrs is None:
+                notes.append(f"{qid}: no results file after codeql database run-queries; skipped")
+                continue
+            stem = re.sub(r"[^A-Za-z0-9._-]+", "-", qid).strip("-") or "table"
+            out, n = sarif_dir / f"{stem}.sarif", 2
+            while out.exists() or out.name == "crypto.sarif":
+                out, n = sarif_dir / f"{stem}-{n}.sarif", n + 1
+            argv = [str(exe), "bqrs", "interpret", "--format=sarif-latest", f"--output={out}", "-t=kind=problem",
+                    f"-t=id={qid}"]
+            if meta.get("name"):
+                argv.append(f"-t=name={meta['name']}")
+            if archive is not None and prefix:
+                argv += ["--sarif-add-snippets", f"--source-archive={archive}", f"--source-location-prefix={prefix}"]
+            argv += ["--", str(bqrs)]
+            res = run_command(argv, cwd=cwd, env=env, timeout=timeout, log_path=log_path)
+            commands.append(res.argv)
+            duration += res.duration_seconds
+            if res.ok and out.exists():
+                converted += 1
+                continue
+            out.unlink(missing_ok=True)
+            # e.g. "Expected at least 2 columns" for a query that selects only the operation
+            reason = next((line.split("Error was:", 1)[1].strip() for line in (res.stderr or "").splitlines()
+                           if "Error was:" in line), None) or res.summary(200)
+            notes.append(f"{qid}: results cannot be read as a problem query's ({reason}); skipped")
+        summary = (f"{converted} of {len(tables)} @kind table quer{'y' if len(tables) == 1 else 'ies'} converted to "
+                   f"SARIF (codeql database run-queries, codeql bqrs interpret -t kind=problem)")
+        return None, commands, [summary] + notes, duration
+
     def run(self, case: Case, workdir: Path, version: ToolVersion, out_dir: Path, log_path: Path) -> ToolRunResult:
         if not self.supports(case):
             return ToolRunResult("unsupported", notes=[f"no language entry for {case.language}"])
@@ -255,6 +409,13 @@ class CryptobomForgeAdapter(ToolAdapter):
         cryptobom = self.venv_bin(version, "cryptobom")
         if not cryptobom.exists():
             return ToolRunResult("failed", notes=["cryptobom-forge venv missing; run `orchestrator tools install cryptobom-forge`"])
+        timeout = self.timeout()
+        env = {"CODEQL_ALLOW_INSTALLATION_ANYWHERE": "true"}
+        analyze_args, tables, plan_notes = self._plan_queries(exe, queries, workdir, env, timeout, log_path)
+        notes += plan_notes
+        if not analyze_args and not tables:
+            return ToolRunResult("failed", log_path=log_path, notes=notes + ["none of the configured queries has "
+                                                                             "results SARIF can carry"])
 
         scratch = workdir.parent / f"{workdir.name}.codeql"
         shutil.rmtree(scratch, ignore_errors=True)
@@ -262,8 +423,6 @@ class CryptobomForgeAdapter(ToolAdapter):
         db = scratch / "db"
         sarif_dir = scratch / "sarif"
         sarif_dir.mkdir()
-        timeout = self.timeout()
-        env = {"CODEQL_ALLOW_INSTALLATION_ANYWHERE": "true"}
         commands = []
 
         create = [str(exe), "database", "create", str(db), f"--language={codeql_lang}", f"--source-root={workdir}",
@@ -281,20 +440,36 @@ class CryptobomForgeAdapter(ToolAdapter):
                                  notes + [f"codeql database create failed: {res.summary(300)}"])
         duration = res.duration_seconds
 
-        sarif = sarif_dir / "crypto.sarif"
-        analyze = [str(exe), "database", "analyze", str(db), *queries, "--format=sarif-latest", f"--output={sarif}",
-                   "--sarif-add-snippets", f"--threads={self.codeql_opts.get('threads', 0)}", "--rerun"]
-        for extra in self.codeql_opts.get("analyze_args") or []:
-            analyze.append(str(extra))
-        res = run_command(analyze, cwd=workdir, env=env, timeout=timeout, log_path=log_path)
-        commands.append(res.argv)
-        duration += res.duration_seconds
-        if not res.ok or not sarif.exists():
-            return ToolRunResult("timeout" if res.timed_out else "failed", None, res.returncode, duration,
-                                 Path(res.log_path) if res.log_path else None, commands,
-                                 notes + [f"codeql database analyze failed: {res.summary(300)}"])
+        if analyze_args:
+            sarif = sarif_dir / "crypto.sarif"
+            analyze = [str(exe), "database", "analyze", str(db), *analyze_args, "--format=sarif-latest",
+                       f"--output={sarif}", "--sarif-add-snippets", f"--threads={self.codeql_opts.get('threads', 0)}",
+                       "--rerun"]
+            for extra in self.codeql_opts.get("analyze_args") or []:
+                analyze.append(str(extra))
+            res = run_command(analyze, cwd=workdir, env=env, timeout=timeout, log_path=log_path)
+            commands.append(res.argv)
+            duration += res.duration_seconds
+            if not res.ok or not sarif.exists():
+                return ToolRunResult("timeout" if res.timed_out else "failed", None, res.returncode, duration,
+                                     Path(res.log_path) if res.log_path else None, commands,
+                                     notes + [f"codeql database analyze failed: {res.summary(300)}"])
+        if tables:
+            failed, table_commands, table_notes, table_duration = self._table_sarif(
+                exe, db, tables, sarif_dir, workdir, env, timeout, log_path)
+            commands += table_commands
+            notes += table_notes
+            duration += table_duration
+            if failed is not None:
+                return ToolRunResult("timeout" if failed.timed_out else "failed", None, failed.returncode, duration,
+                                     Path(failed.log_path) if failed.log_path else None, commands, notes)
+        sarifs = sorted(sarif_dir.glob("*.sarif"))
+        if not sarifs:
+            return ToolRunResult("failed", None, None, duration, log_path, commands,
+                                 notes + ["no query results could be written as SARIF"])
         out_dir.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(sarif, out_dir / "crypto.sarif")
+        for f in sarifs:
+            shutil.copy2(f, out_dir / f.name)
 
         output = workdir / "cbom.json"
         gen = [str(cryptobom), "generate", str(sarif_dir), "-o", str(output), "-n", case.id,
@@ -319,5 +494,6 @@ class CryptobomForgeAdapter(ToolAdapter):
         if not self.config.get("results", "keep_workspaces"):
             shutil.rmtree(scratch, ignore_errors=True)
         return ToolRunResult(status, dest, res.returncode, duration, Path(res.log_path) if res.log_path else None,
-                             commands, notes, {"sarif": str(out_dir / "crypto.sarif"), "codeqlLanguage": codeql_lang,
-                                               "queries": queries})
+                             commands, notes, {"sarif": [str(out_dir / f.name) for f in sarifs],
+                                               "codeqlLanguage": codeql_lang, "queries": queries,
+                                               "tableQueries": [str(m.get("id") or q.stem) for q, m in tables]})

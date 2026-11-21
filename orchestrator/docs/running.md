@@ -79,6 +79,13 @@ orchestrator run --tool cbomkit --case Java --run-id cbomkit-java --skip-install
   queries (`experimental/cryptography/inventory/new_models` for Python,
   `experimental/quantum/InventorySlices` for Java; other languages have no inventory queries in the
   CodeQL repository and are `unsupported` until you add a `queries:` entry) → `cryptobom generate`.
+  Most Java slices are `@kind table` queries, for which `database analyze` writes no SARIF; the
+  adapter runs those with `codeql database run-queries` and writes each one's results as SARIF with
+  `codeql bqrs interpret -t kind=problem` (a slice selects a node and its algorithm name, the shape of
+  a problem query, and the forge reads only each result's location and snippet).  The two slices that
+  select only the operation (`KnownHashingOperation`, `KnownKeyDerivationOperation`) have no such
+  reading and are skipped with a note, as are graph queries.  All SARIF files are kept in
+  `raw/cryptobom-forge/<case>/` next to the CBOM.
   The forge is installed into a venv from its GitHub tag; its CycloneDX fork is installed over HTTPS
   because the forge's own metadata pins it with a `git+ssh` URL.
 * **cbomkit-theia** — `ghcr.io/cbomkit/cbomkit-theia:<version>` (entrypoint `cbomkit-theia`) with
@@ -131,6 +138,10 @@ queries; `orchestrator tools show <tool>` prints the effective spec.
 * **CodeQL `database create` fails for Java/C#** — buildless extraction needs a recent CodeQL
   (≥ 2.16 for Java, ≥ 2.17 for C#); the bundle resolver always picks the newest.  For Go the
   extractor needs a Go toolchain on `PATH`.
+* **cryptobom-forge fails with `Unknown kind "Table". [UNSUPPORTED_KIND]`** — a table query reached
+  `codeql database analyze`.  That happens only when `codeql resolve queries` could not list a
+  configured query path (the run's notes say so, and the log has its output): the path is then passed
+  to `database analyze` unchanged.  A path written as a pack specifier needs the pack installed.
 * **A tool produced output but the run is `failed`** — see `logs/<tool>/<case>.log`; a non-JSON file
   or a missing output path are the usual causes.  `orchestrator normalize <file>` shows how a file is
   interpreted.

@@ -24,6 +24,7 @@ options:
     threads: 0
     # Query directories inside the language's query pack.  Languages without an entry run as
     # "unsupported" (no cryptography inventory queries exist for them in the CodeQL repository).
+    # @kind table queries (most Java slices) are run and converted to SARIF separately.
     queries:
       Python: [experimental/cryptography/inventory/new_models]
       Java: [experimental/quantum/InventorySlices]

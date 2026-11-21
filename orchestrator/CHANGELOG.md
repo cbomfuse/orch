@@ -49,6 +49,16 @@
   install-failed) under the summary table, with their notes and log.  They are not scored by default,
   so a tool that crashed on the `Artifacts` case (CBOMKit-Theia 1.1.2 panics on a DER `.p7b`) showed
   only the program cases, where it finds nothing, and a score of 0 with no hint why.
+- cryptobom-forge runs on Java instead of failing with `Unknown kind "Table". [UNSUPPORTED_KIND]`.
+  The Java inventory queries (`experimental/quantum/InventorySlices`) have been `@kind table` since
+  they appeared in CodeQL 2.21.3, and `codeql database analyze` writes no SARIF for table queries.
+  The adapter now lists each configured query path (`codeql resolve queries`) and reads the queries'
+  `@kind`: table queries run with `codeql database run-queries`, and each one's results are written as
+  SARIF by `codeql bqrs interpret -t kind=problem` (they select a node and its algorithm name, the
+  shape of a problem query); the other queries go to `database analyze` as before.  Table queries
+  without that shape (the two that select only the operation) and graph queries are skipped with a
+  note.  Every SARIF file is kept next to the CBOM; `extra.sarif` is now a list, and
+  `extra.tableQueries` names the table queries.
 
 ## 0.1.0 — 2026-11-05
 
