@@ -2,7 +2,7 @@
   "corpus": "cbom-ground-truth",
   "language": "Artifacts",
   "file": null,
-  "generated": "2026-11-21T04:01:27Z",
+  "generated": "2026-11-21T12:27:14Z",
   "conventions": {
     "line": "1-based (text files only)",
     "column": "1-based Unicode code points (text files only)",
@@ -17,7 +17,7 @@
   "verification": {
     "generator": "_tooling/artifacts.py",
     "parser": "cryptography 50.0.1 (OpenSSL 4.0.2 25 Aug 2026)",
-    "checks": 139,
+    "checks": 137,
     "result": "every check passed",
     "details": [
       "cert.root-ca: subject and issuer DNs",
@@ -62,11 +62,9 @@
       "server: private key expected in the case",
       "pki/server.key PEM block 1 (RSA PRIVATE KEY): key algorithm rsa-2048",
       "pki/server.key PEM block 1 (RSA PRIVATE KEY): same public key as elsewhere for key server",
-      "pki/fullchain.p7b: certificate 1 stored in clear",
+      "pki/fullchain.p7b: PKCS#7 bundle holds 3 certificates",
       "cert.server: every copy is byte-identical",
-      "pki/fullchain.p7b: certificate 2 stored in clear",
       "cert.issuing-ca: every copy is byte-identical",
-      "pki/fullchain.p7b: certificate 3 stored in clear",
       "cert.root-ca: every copy is byte-identical",
       "cert.api: subject and issuer DNs",
       "cert.api: serial 0x2002",
@@ -293,10 +291,10 @@
     {
       "path": "pki/fullchain.p7b",
       "scenario": "A02",
-      "format": "PKCS#7 certs-only, DER",
+      "format": "PKCS#7 certs-only, PEM",
       "description": "Server certificate, issuing CA and root CA",
-      "bytes": 3174,
-      "sha256": "1343d7cb7f7f65f29abf336d7843e84f218bac0c91e76fdec39adaf3eaaaef96"
+      "bytes": 4341,
+      "sha256": "244f351edad002f97f4da4bc5adf25170f77940fd6a589386c07afd9288a60d9"
     },
     {
       "path": "pki/api.der",
@@ -497,7 +495,7 @@
           "relation": "direct"
         },
         {
-          "id": "AR-046",
+          "id": "AR-050",
           "relation": "direct"
         },
         {
@@ -576,7 +574,7 @@
           "relation": "direct"
         },
         {
-          "id": "AR-041",
+          "id": "AR-049",
           "relation": "direct"
         },
         {
@@ -1283,7 +1281,7 @@
           "relation": "direct"
         },
         {
-          "id": "AR-039",
+          "id": "AR-041",
           "relation": "direct"
         },
         {
@@ -1331,7 +1329,7 @@
           "relation": "direct"
         },
         {
-          "id": "AR-049",
+          "id": "AR-047",
           "relation": "direct"
         },
         {
@@ -1518,11 +1516,11 @@
         },
         {
           "id": "AR-046",
-          "relation": "parameter:sha-256"
+          "relation": "direct"
         },
         {
-          "id": "AR-048",
-          "relation": "direct"
+          "id": "AR-050",
+          "relation": "parameter:sha-256"
         },
         {
           "id": "AR-051",
@@ -1638,11 +1636,11 @@
           "relation": "parameter:sha-384"
         },
         {
-          "id": "AR-038",
+          "id": "AR-040",
           "relation": "direct"
         },
         {
-          "id": "AR-041",
+          "id": "AR-049",
           "relation": "parameter:sha-384"
         },
         {
@@ -1760,7 +1758,7 @@
           "relation": "direct"
         },
         {
-          "id": "AR-047",
+          "id": "AR-039",
           "relation": "direct"
         },
         {
@@ -1812,7 +1810,7 @@
           "relation": "direct"
         },
         {
-          "id": "AR-042",
+          "id": "AR-038",
           "relation": "direct"
         },
         {
@@ -2262,7 +2260,7 @@
           "relation": "direct"
         },
         {
-          "id": "AR-050",
+          "id": "AR-048",
           "relation": "direct"
         },
         {
@@ -2394,7 +2392,7 @@
           "relation": "direct"
         },
         {
-          "id": "AR-040",
+          "id": "AR-042",
           "relation": "direct"
         }
       ],
@@ -4355,7 +4353,7 @@
       "id": "AR-037",
       "file": "pki/fullchain.p7b",
       "scenario": "A02",
-      "scope": "PKCS#7 certificate 1",
+      "scope": "PEM block 1 (PKCS7) > certificate 1",
       "role": "obj:x509",
       "kind": "obj",
       "qualifier": "x509",
@@ -4366,181 +4364,33 @@
       "library": null,
       "note": "pkcs7",
       "start": {
-        "line": null,
-        "column": null,
-        "charOffset": null,
-        "byteOffset": 45
+        "line": 1,
+        "column": 1,
+        "charOffset": 0,
+        "byteOffset": 0
       },
       "end": {
-        "line": null,
-        "column": null,
-        "charOffset": null,
-        "byteOffset": 836
+        "line": 69,
+        "column": 20,
+        "charOffset": 4340,
+        "byteOffset": 4340
       },
       "length": {
-        "chars": null,
-        "bytes": 791
+        "chars": 4340,
+        "bytes": 4340
       },
       "nesting": 0,
-      "evidence": "<certificate 1 of 3, bytes 45-836>",
+      "evidence": "certificate 1 of 3 in the PEM PKCS7 block, lines 1-69",
       "fileLevel": true,
       "container": null,
-      "encoding": "PKCS#7 DER",
+      "encoding": "PEM PKCS#7",
       "encrypted": false
     },
     {
       "id": "AR-038",
       "file": "pki/fullchain.p7b",
       "scenario": "A02",
-      "scope": "PKCS#7 certificate 1 > signatureAlgorithm",
-      "role": "alg:signatureAlgorithm",
-      "kind": "alg",
-      "qualifier": "signatureAlgorithm",
-      "asset": "ecdsa-with-sha384",
-      "parent": null,
-      "produces": [],
-      "symbol": "1.2.840.10045.4.3.3",
-      "library": null,
-      "note": null,
-      "start": {
-        "line": null,
-        "column": null,
-        "charOffset": null,
-        "byteOffset": 45
-      },
-      "end": {
-        "line": null,
-        "column": null,
-        "charOffset": null,
-        "byteOffset": 836
-      },
-      "length": {
-        "chars": null,
-        "bytes": 791
-      },
-      "nesting": 1,
-      "evidence": "signatureAlgorithm 1.2.840.10045.4.3.3",
-      "fileLevel": true,
-      "container": "AR-037",
-      "encoding": "PKCS#7 DER",
-      "encrypted": false
-    },
-    {
-      "id": "AR-039",
-      "file": "pki/fullchain.p7b",
-      "scenario": "A02",
-      "scope": "PKCS#7 certificate 1 > subjectPublicKeyInfo",
-      "role": "alg:subjectPublicKeyInfo",
-      "kind": "alg",
-      "qualifier": "subjectPublicKeyInfo",
-      "asset": "rsa-2048",
-      "parent": null,
-      "produces": [],
-      "symbol": "1.2.840.113549.1.1.1",
-      "library": null,
-      "note": null,
-      "start": {
-        "line": null,
-        "column": null,
-        "charOffset": null,
-        "byteOffset": 45
-      },
-      "end": {
-        "line": null,
-        "column": null,
-        "charOffset": null,
-        "byteOffset": 836
-      },
-      "length": {
-        "chars": null,
-        "bytes": 791
-      },
-      "nesting": 1,
-      "evidence": "subjectPublicKeyInfo.algorithm 1.2.840.113549.1.1.1",
-      "fileLevel": true,
-      "container": "AR-037",
-      "encoding": "PKCS#7 DER",
-      "encrypted": false
-    },
-    {
-      "id": "AR-040",
-      "file": "pki/fullchain.p7b",
-      "scenario": "A02",
-      "scope": "PKCS#7 certificate 1 > subjectPublicKeyInfo",
-      "role": "obj:spki",
-      "kind": "obj",
-      "qualifier": "spki",
-      "asset": "m.server-public-key",
-      "parent": null,
-      "produces": [],
-      "symbol": "subjectPublicKeyInfo",
-      "library": null,
-      "note": null,
-      "start": {
-        "line": null,
-        "column": null,
-        "charOffset": null,
-        "byteOffset": 45
-      },
-      "end": {
-        "line": null,
-        "column": null,
-        "charOffset": null,
-        "byteOffset": 836
-      },
-      "length": {
-        "chars": null,
-        "bytes": 791
-      },
-      "nesting": 1,
-      "evidence": "subjectPublicKeyInfo.subjectPublicKey",
-      "fileLevel": true,
-      "container": "AR-037",
-      "encoding": "PKCS#7 DER",
-      "encrypted": false
-    },
-    {
-      "id": "AR-041",
-      "file": "pki/fullchain.p7b",
-      "scenario": "A02",
-      "scope": "PKCS#7 certificate 1 > signatureAlgorithm",
-      "role": "alg:signatureAlgorithm",
-      "kind": "alg",
-      "qualifier": "signatureAlgorithm",
-      "asset": "sha-384",
-      "parent": "ecdsa-with-sha384",
-      "produces": [],
-      "symbol": "1.2.840.10045.4.3.3",
-      "library": null,
-      "note": "nested-hash",
-      "start": {
-        "line": null,
-        "column": null,
-        "charOffset": null,
-        "byteOffset": 45
-      },
-      "end": {
-        "line": null,
-        "column": null,
-        "charOffset": null,
-        "byteOffset": 836
-      },
-      "length": {
-        "chars": null,
-        "bytes": 791
-      },
-      "nesting": 2,
-      "evidence": "signatureAlgorithm 1.2.840.10045.4.3.3",
-      "fileLevel": true,
-      "container": "AR-037",
-      "encoding": "PKCS#7 DER",
-      "encrypted": false
-    },
-    {
-      "id": "AR-042",
-      "file": "pki/fullchain.p7b",
-      "scenario": "A02",
-      "scope": "PKCS#7 certificate 2",
+      "scope": "PEM block 1 (PKCS7) > certificate 2",
       "role": "obj:x509",
       "kind": "obj",
       "qualifier": "x509",
@@ -4551,181 +4401,33 @@
       "library": null,
       "note": "pkcs7",
       "start": {
-        "line": null,
-        "column": null,
-        "charOffset": null,
-        "byteOffset": 836
+        "line": 1,
+        "column": 1,
+        "charOffset": 0,
+        "byteOffset": 0
       },
       "end": {
-        "line": null,
-        "column": null,
-        "charOffset": null,
-        "byteOffset": 1809
+        "line": 69,
+        "column": 20,
+        "charOffset": 4340,
+        "byteOffset": 4340
       },
       "length": {
-        "chars": null,
-        "bytes": 973
+        "chars": 4340,
+        "bytes": 4340
       },
       "nesting": 0,
-      "evidence": "<certificate 2 of 3, bytes 836-1809>",
+      "evidence": "certificate 2 of 3 in the PEM PKCS7 block, lines 1-69",
       "fileLevel": true,
       "container": null,
-      "encoding": "PKCS#7 DER",
+      "encoding": "PEM PKCS#7",
       "encrypted": false
     },
     {
-      "id": "AR-043",
+      "id": "AR-039",
       "file": "pki/fullchain.p7b",
       "scenario": "A02",
-      "scope": "PKCS#7 certificate 2 > signatureAlgorithm",
-      "role": "alg:signatureAlgorithm",
-      "kind": "alg",
-      "qualifier": "signatureAlgorithm",
-      "asset": "sha256-with-rsa",
-      "parent": null,
-      "produces": [],
-      "symbol": "1.2.840.113549.1.1.11",
-      "library": null,
-      "note": null,
-      "start": {
-        "line": null,
-        "column": null,
-        "charOffset": null,
-        "byteOffset": 836
-      },
-      "end": {
-        "line": null,
-        "column": null,
-        "charOffset": null,
-        "byteOffset": 1809
-      },
-      "length": {
-        "chars": null,
-        "bytes": 973
-      },
-      "nesting": 1,
-      "evidence": "signatureAlgorithm 1.2.840.113549.1.1.11",
-      "fileLevel": true,
-      "container": "AR-042",
-      "encoding": "PKCS#7 DER",
-      "encrypted": false
-    },
-    {
-      "id": "AR-044",
-      "file": "pki/fullchain.p7b",
-      "scenario": "A02",
-      "scope": "PKCS#7 certificate 2 > subjectPublicKeyInfo",
-      "role": "alg:subjectPublicKeyInfo",
-      "kind": "alg",
-      "qualifier": "subjectPublicKeyInfo",
-      "asset": "ecdsa-p384",
-      "parent": null,
-      "produces": [],
-      "symbol": "1.2.840.10045.2.1",
-      "library": null,
-      "note": null,
-      "start": {
-        "line": null,
-        "column": null,
-        "charOffset": null,
-        "byteOffset": 836
-      },
-      "end": {
-        "line": null,
-        "column": null,
-        "charOffset": null,
-        "byteOffset": 1809
-      },
-      "length": {
-        "chars": null,
-        "bytes": 973
-      },
-      "nesting": 1,
-      "evidence": "subjectPublicKeyInfo.algorithm 1.2.840.10045.2.1",
-      "fileLevel": true,
-      "container": "AR-042",
-      "encoding": "PKCS#7 DER",
-      "encrypted": false
-    },
-    {
-      "id": "AR-045",
-      "file": "pki/fullchain.p7b",
-      "scenario": "A02",
-      "scope": "PKCS#7 certificate 2 > subjectPublicKeyInfo",
-      "role": "obj:spki",
-      "kind": "obj",
-      "qualifier": "spki",
-      "asset": "m.issuing-ca-public-key",
-      "parent": null,
-      "produces": [],
-      "symbol": "subjectPublicKeyInfo",
-      "library": null,
-      "note": null,
-      "start": {
-        "line": null,
-        "column": null,
-        "charOffset": null,
-        "byteOffset": 836
-      },
-      "end": {
-        "line": null,
-        "column": null,
-        "charOffset": null,
-        "byteOffset": 1809
-      },
-      "length": {
-        "chars": null,
-        "bytes": 973
-      },
-      "nesting": 1,
-      "evidence": "subjectPublicKeyInfo.subjectPublicKey",
-      "fileLevel": true,
-      "container": "AR-042",
-      "encoding": "PKCS#7 DER",
-      "encrypted": false
-    },
-    {
-      "id": "AR-046",
-      "file": "pki/fullchain.p7b",
-      "scenario": "A02",
-      "scope": "PKCS#7 certificate 2 > signatureAlgorithm",
-      "role": "alg:signatureAlgorithm",
-      "kind": "alg",
-      "qualifier": "signatureAlgorithm",
-      "asset": "sha-256",
-      "parent": "sha256-with-rsa",
-      "produces": [],
-      "symbol": "1.2.840.113549.1.1.11",
-      "library": null,
-      "note": "nested-hash",
-      "start": {
-        "line": null,
-        "column": null,
-        "charOffset": null,
-        "byteOffset": 836
-      },
-      "end": {
-        "line": null,
-        "column": null,
-        "charOffset": null,
-        "byteOffset": 1809
-      },
-      "length": {
-        "chars": null,
-        "bytes": 973
-      },
-      "nesting": 2,
-      "evidence": "signatureAlgorithm 1.2.840.113549.1.1.11",
-      "fileLevel": true,
-      "container": "AR-042",
-      "encoding": "PKCS#7 DER",
-      "encrypted": false
-    },
-    {
-      "id": "AR-047",
-      "file": "pki/fullchain.p7b",
-      "scenario": "A02",
-      "scope": "PKCS#7 certificate 3",
+      "scope": "PEM block 1 (PKCS7) > certificate 3",
       "role": "obj:x509",
       "kind": "obj",
       "qualifier": "x509",
@@ -4736,33 +4438,144 @@
       "library": null,
       "note": "pkcs7",
       "start": {
-        "line": null,
-        "column": null,
-        "charOffset": null,
-        "byteOffset": 1809
+        "line": 1,
+        "column": 1,
+        "charOffset": 0,
+        "byteOffset": 0
       },
       "end": {
-        "line": null,
-        "column": null,
-        "charOffset": null,
-        "byteOffset": 3172
+        "line": 69,
+        "column": 20,
+        "charOffset": 4340,
+        "byteOffset": 4340
       },
       "length": {
-        "chars": null,
-        "bytes": 1363
+        "chars": 4340,
+        "bytes": 4340
       },
       "nesting": 0,
-      "evidence": "<certificate 3 of 3, bytes 1809-3172>",
+      "evidence": "certificate 3 of 3 in the PEM PKCS7 block, lines 1-69",
       "fileLevel": true,
       "container": null,
-      "encoding": "PKCS#7 DER",
+      "encoding": "PEM PKCS#7",
       "encrypted": false
     },
     {
-      "id": "AR-048",
+      "id": "AR-040",
       "file": "pki/fullchain.p7b",
       "scenario": "A02",
-      "scope": "PKCS#7 certificate 3 > signatureAlgorithm",
+      "scope": "PEM block 1 (PKCS7) > certificate 1 > signatureAlgorithm",
+      "role": "alg:signatureAlgorithm",
+      "kind": "alg",
+      "qualifier": "signatureAlgorithm",
+      "asset": "ecdsa-with-sha384",
+      "parent": null,
+      "produces": [],
+      "symbol": "1.2.840.10045.4.3.3",
+      "library": null,
+      "note": null,
+      "start": {
+        "line": 1,
+        "column": 1,
+        "charOffset": 0,
+        "byteOffset": 0
+      },
+      "end": {
+        "line": 69,
+        "column": 20,
+        "charOffset": 4340,
+        "byteOffset": 4340
+      },
+      "length": {
+        "chars": 4340,
+        "bytes": 4340
+      },
+      "nesting": 1,
+      "evidence": "signatureAlgorithm 1.2.840.10045.4.3.3",
+      "fileLevel": true,
+      "container": "AR-037",
+      "encoding": "PEM PKCS#7",
+      "encrypted": false
+    },
+    {
+      "id": "AR-041",
+      "file": "pki/fullchain.p7b",
+      "scenario": "A02",
+      "scope": "PEM block 1 (PKCS7) > certificate 1 > subjectPublicKeyInfo",
+      "role": "alg:subjectPublicKeyInfo",
+      "kind": "alg",
+      "qualifier": "subjectPublicKeyInfo",
+      "asset": "rsa-2048",
+      "parent": null,
+      "produces": [],
+      "symbol": "1.2.840.113549.1.1.1",
+      "library": null,
+      "note": null,
+      "start": {
+        "line": 1,
+        "column": 1,
+        "charOffset": 0,
+        "byteOffset": 0
+      },
+      "end": {
+        "line": 69,
+        "column": 20,
+        "charOffset": 4340,
+        "byteOffset": 4340
+      },
+      "length": {
+        "chars": 4340,
+        "bytes": 4340
+      },
+      "nesting": 1,
+      "evidence": "subjectPublicKeyInfo.algorithm 1.2.840.113549.1.1.1",
+      "fileLevel": true,
+      "container": "AR-037",
+      "encoding": "PEM PKCS#7",
+      "encrypted": false
+    },
+    {
+      "id": "AR-042",
+      "file": "pki/fullchain.p7b",
+      "scenario": "A02",
+      "scope": "PEM block 1 (PKCS7) > certificate 1 > subjectPublicKeyInfo",
+      "role": "obj:spki",
+      "kind": "obj",
+      "qualifier": "spki",
+      "asset": "m.server-public-key",
+      "parent": null,
+      "produces": [],
+      "symbol": "subjectPublicKeyInfo",
+      "library": null,
+      "note": null,
+      "start": {
+        "line": 1,
+        "column": 1,
+        "charOffset": 0,
+        "byteOffset": 0
+      },
+      "end": {
+        "line": 69,
+        "column": 20,
+        "charOffset": 4340,
+        "byteOffset": 4340
+      },
+      "length": {
+        "chars": 4340,
+        "bytes": 4340
+      },
+      "nesting": 1,
+      "evidence": "subjectPublicKeyInfo.subjectPublicKey",
+      "fileLevel": true,
+      "container": "AR-037",
+      "encoding": "PEM PKCS#7",
+      "encrypted": false
+    },
+    {
+      "id": "AR-043",
+      "file": "pki/fullchain.p7b",
+      "scenario": "A02",
+      "scope": "PEM block 1 (PKCS7) > certificate 2 > signatureAlgorithm",
       "role": "alg:signatureAlgorithm",
       "kind": "alg",
       "qualifier": "signatureAlgorithm",
@@ -4773,33 +4586,144 @@
       "library": null,
       "note": null,
       "start": {
-        "line": null,
-        "column": null,
-        "charOffset": null,
-        "byteOffset": 1809
+        "line": 1,
+        "column": 1,
+        "charOffset": 0,
+        "byteOffset": 0
       },
       "end": {
-        "line": null,
-        "column": null,
-        "charOffset": null,
-        "byteOffset": 3172
+        "line": 69,
+        "column": 20,
+        "charOffset": 4340,
+        "byteOffset": 4340
       },
       "length": {
-        "chars": null,
-        "bytes": 1363
+        "chars": 4340,
+        "bytes": 4340
       },
       "nesting": 1,
       "evidence": "signatureAlgorithm 1.2.840.113549.1.1.11",
       "fileLevel": true,
-      "container": "AR-047",
-      "encoding": "PKCS#7 DER",
+      "container": "AR-038",
+      "encoding": "PEM PKCS#7",
       "encrypted": false
     },
     {
-      "id": "AR-049",
+      "id": "AR-044",
       "file": "pki/fullchain.p7b",
       "scenario": "A02",
-      "scope": "PKCS#7 certificate 3 > subjectPublicKeyInfo",
+      "scope": "PEM block 1 (PKCS7) > certificate 2 > subjectPublicKeyInfo",
+      "role": "alg:subjectPublicKeyInfo",
+      "kind": "alg",
+      "qualifier": "subjectPublicKeyInfo",
+      "asset": "ecdsa-p384",
+      "parent": null,
+      "produces": [],
+      "symbol": "1.2.840.10045.2.1",
+      "library": null,
+      "note": null,
+      "start": {
+        "line": 1,
+        "column": 1,
+        "charOffset": 0,
+        "byteOffset": 0
+      },
+      "end": {
+        "line": 69,
+        "column": 20,
+        "charOffset": 4340,
+        "byteOffset": 4340
+      },
+      "length": {
+        "chars": 4340,
+        "bytes": 4340
+      },
+      "nesting": 1,
+      "evidence": "subjectPublicKeyInfo.algorithm 1.2.840.10045.2.1",
+      "fileLevel": true,
+      "container": "AR-038",
+      "encoding": "PEM PKCS#7",
+      "encrypted": false
+    },
+    {
+      "id": "AR-045",
+      "file": "pki/fullchain.p7b",
+      "scenario": "A02",
+      "scope": "PEM block 1 (PKCS7) > certificate 2 > subjectPublicKeyInfo",
+      "role": "obj:spki",
+      "kind": "obj",
+      "qualifier": "spki",
+      "asset": "m.issuing-ca-public-key",
+      "parent": null,
+      "produces": [],
+      "symbol": "subjectPublicKeyInfo",
+      "library": null,
+      "note": null,
+      "start": {
+        "line": 1,
+        "column": 1,
+        "charOffset": 0,
+        "byteOffset": 0
+      },
+      "end": {
+        "line": 69,
+        "column": 20,
+        "charOffset": 4340,
+        "byteOffset": 4340
+      },
+      "length": {
+        "chars": 4340,
+        "bytes": 4340
+      },
+      "nesting": 1,
+      "evidence": "subjectPublicKeyInfo.subjectPublicKey",
+      "fileLevel": true,
+      "container": "AR-038",
+      "encoding": "PEM PKCS#7",
+      "encrypted": false
+    },
+    {
+      "id": "AR-046",
+      "file": "pki/fullchain.p7b",
+      "scenario": "A02",
+      "scope": "PEM block 1 (PKCS7) > certificate 3 > signatureAlgorithm",
+      "role": "alg:signatureAlgorithm",
+      "kind": "alg",
+      "qualifier": "signatureAlgorithm",
+      "asset": "sha256-with-rsa",
+      "parent": null,
+      "produces": [],
+      "symbol": "1.2.840.113549.1.1.11",
+      "library": null,
+      "note": null,
+      "start": {
+        "line": 1,
+        "column": 1,
+        "charOffset": 0,
+        "byteOffset": 0
+      },
+      "end": {
+        "line": 69,
+        "column": 20,
+        "charOffset": 4340,
+        "byteOffset": 4340
+      },
+      "length": {
+        "chars": 4340,
+        "bytes": 4340
+      },
+      "nesting": 1,
+      "evidence": "signatureAlgorithm 1.2.840.113549.1.1.11",
+      "fileLevel": true,
+      "container": "AR-039",
+      "encoding": "PEM PKCS#7",
+      "encrypted": false
+    },
+    {
+      "id": "AR-047",
+      "file": "pki/fullchain.p7b",
+      "scenario": "A02",
+      "scope": "PEM block 1 (PKCS7) > certificate 3 > subjectPublicKeyInfo",
       "role": "alg:subjectPublicKeyInfo",
       "kind": "alg",
       "qualifier": "subjectPublicKeyInfo",
@@ -4810,33 +4734,33 @@
       "library": null,
       "note": null,
       "start": {
-        "line": null,
-        "column": null,
-        "charOffset": null,
-        "byteOffset": 1809
+        "line": 1,
+        "column": 1,
+        "charOffset": 0,
+        "byteOffset": 0
       },
       "end": {
-        "line": null,
-        "column": null,
-        "charOffset": null,
-        "byteOffset": 3172
+        "line": 69,
+        "column": 20,
+        "charOffset": 4340,
+        "byteOffset": 4340
       },
       "length": {
-        "chars": null,
-        "bytes": 1363
+        "chars": 4340,
+        "bytes": 4340
       },
       "nesting": 1,
       "evidence": "subjectPublicKeyInfo.algorithm 1.2.840.113549.1.1.1",
       "fileLevel": true,
-      "container": "AR-047",
-      "encoding": "PKCS#7 DER",
+      "container": "AR-039",
+      "encoding": "PEM PKCS#7",
       "encrypted": false
     },
     {
-      "id": "AR-050",
+      "id": "AR-048",
       "file": "pki/fullchain.p7b",
       "scenario": "A02",
-      "scope": "PKCS#7 certificate 3 > subjectPublicKeyInfo",
+      "scope": "PEM block 1 (PKCS7) > certificate 3 > subjectPublicKeyInfo",
       "role": "obj:spki",
       "kind": "obj",
       "qualifier": "spki",
@@ -4847,33 +4771,70 @@
       "library": null,
       "note": null,
       "start": {
-        "line": null,
-        "column": null,
-        "charOffset": null,
-        "byteOffset": 1809
+        "line": 1,
+        "column": 1,
+        "charOffset": 0,
+        "byteOffset": 0
       },
       "end": {
-        "line": null,
-        "column": null,
-        "charOffset": null,
-        "byteOffset": 3172
+        "line": 69,
+        "column": 20,
+        "charOffset": 4340,
+        "byteOffset": 4340
       },
       "length": {
-        "chars": null,
-        "bytes": 1363
+        "chars": 4340,
+        "bytes": 4340
       },
       "nesting": 1,
       "evidence": "subjectPublicKeyInfo.subjectPublicKey",
       "fileLevel": true,
-      "container": "AR-047",
-      "encoding": "PKCS#7 DER",
+      "container": "AR-039",
+      "encoding": "PEM PKCS#7",
       "encrypted": false
     },
     {
-      "id": "AR-051",
+      "id": "AR-049",
       "file": "pki/fullchain.p7b",
       "scenario": "A02",
-      "scope": "PKCS#7 certificate 3 > signatureAlgorithm",
+      "scope": "PEM block 1 (PKCS7) > certificate 1 > signatureAlgorithm",
+      "role": "alg:signatureAlgorithm",
+      "kind": "alg",
+      "qualifier": "signatureAlgorithm",
+      "asset": "sha-384",
+      "parent": "ecdsa-with-sha384",
+      "produces": [],
+      "symbol": "1.2.840.10045.4.3.3",
+      "library": null,
+      "note": "nested-hash",
+      "start": {
+        "line": 1,
+        "column": 1,
+        "charOffset": 0,
+        "byteOffset": 0
+      },
+      "end": {
+        "line": 69,
+        "column": 20,
+        "charOffset": 4340,
+        "byteOffset": 4340
+      },
+      "length": {
+        "chars": 4340,
+        "bytes": 4340
+      },
+      "nesting": 2,
+      "evidence": "signatureAlgorithm 1.2.840.10045.4.3.3",
+      "fileLevel": true,
+      "container": "AR-037",
+      "encoding": "PEM PKCS#7",
+      "encrypted": false
+    },
+    {
+      "id": "AR-050",
+      "file": "pki/fullchain.p7b",
+      "scenario": "A02",
+      "scope": "PEM block 1 (PKCS7) > certificate 2 > signatureAlgorithm",
       "role": "alg:signatureAlgorithm",
       "kind": "alg",
       "qualifier": "signatureAlgorithm",
@@ -4884,26 +4845,63 @@
       "library": null,
       "note": "nested-hash",
       "start": {
-        "line": null,
-        "column": null,
-        "charOffset": null,
-        "byteOffset": 1809
+        "line": 1,
+        "column": 1,
+        "charOffset": 0,
+        "byteOffset": 0
       },
       "end": {
-        "line": null,
-        "column": null,
-        "charOffset": null,
-        "byteOffset": 3172
+        "line": 69,
+        "column": 20,
+        "charOffset": 4340,
+        "byteOffset": 4340
       },
       "length": {
-        "chars": null,
-        "bytes": 1363
+        "chars": 4340,
+        "bytes": 4340
       },
       "nesting": 2,
       "evidence": "signatureAlgorithm 1.2.840.113549.1.1.11",
       "fileLevel": true,
-      "container": "AR-047",
-      "encoding": "PKCS#7 DER",
+      "container": "AR-038",
+      "encoding": "PEM PKCS#7",
+      "encrypted": false
+    },
+    {
+      "id": "AR-051",
+      "file": "pki/fullchain.p7b",
+      "scenario": "A02",
+      "scope": "PEM block 1 (PKCS7) > certificate 3 > signatureAlgorithm",
+      "role": "alg:signatureAlgorithm",
+      "kind": "alg",
+      "qualifier": "signatureAlgorithm",
+      "asset": "sha-256",
+      "parent": "sha256-with-rsa",
+      "produces": [],
+      "symbol": "1.2.840.113549.1.1.11",
+      "library": null,
+      "note": "nested-hash",
+      "start": {
+        "line": 1,
+        "column": 1,
+        "charOffset": 0,
+        "byteOffset": 0
+      },
+      "end": {
+        "line": 69,
+        "column": 20,
+        "charOffset": 4340,
+        "byteOffset": 4340
+      },
+      "length": {
+        "chars": 4340,
+        "bytes": 4340
+      },
+      "nesting": 2,
+      "evidence": "signatureAlgorithm 1.2.840.113549.1.1.11",
+      "fileLevel": true,
+      "container": "AR-039",
+      "encoding": "PEM PKCS#7",
       "encrypted": false
     },
     {
@@ -8803,7 +8801,7 @@
   "notes": {
     "pem-preamble": "Free text (subject=/issuer= lines as printed by openssl) precedes each PEM block",
     "der": "Binary DER without PEM armour; found only by file extension or content sniffing",
-    "pkcs7": "PKCS#7 / CMS SignedData with certificates and no signers (.p7b)",
+    "pkcs7": "PKCS#7 / CMS SignedData with certificates and no signers (.p7b), PEM-armoured as `openssl crl2pkcs7` writes it; the certificates are not addressable inside the base64 body",
     "pkcs12": "Inside a password-protected PKCS#12 file; certificates and key are encrypted (PBES2) and readable only with the password (changeit)",
     "jks": "Inside a Java KeyStore; trusted certificate entries are stored in clear, the file is integrity-protected with the store password (changeit)",
     "pkcs1": "PKCS#1 RSAPrivateKey: the algorithm is implied by the PEM label; modulus and public exponent are stored with the private key",

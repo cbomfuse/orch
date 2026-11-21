@@ -303,3 +303,52 @@ def test_runner_scores_and_exports_theia(tmp_path, fixtures):
     assert {"cbomkit-theia", "theia"} <= set(entry["aliases"])
     assert entry["benchmark"]["reportedVersion"] == "v1.1.2"
     assert "cbomkit-theia" in (run_dir / "report.md").read_text()
+
+
+def test_crash_on_one_case_is_reported_under_the_summary(tmp_path, fixtures, capsys):
+    """CBOMKit-Theia 1.1.2 panics on a DER .p7b (nil PEM block) and prints no CBOM; the run fails and is not
+    scored, which made the tool look like it found nothing.  The summary now says so."""
+    from orchestrator.cli import _print_summary
+    from orchestrator.evaluate import evaluate_run
+    from orchestrator.runner import Runner
+
+    corpus = tmp_path / "corpus"
+    shutil.copytree(fixtures / "baseline-mini", corpus)
+    script = tmp_path / "theia.py"
+    script.write_text("import sys\nsys.stderr.write('panic: runtime error: invalid memory address or nil pointer "
+                      "dereference\\n')\nsys.exit(2)\n")
+    spec = yaml.safe_load((builtin_spec_dir() / "cbomkit-theia.yaml").read_text())
+    spec.update({"repo": None, "launcher": "local", "local": {"command": [sys.executable, str(script), "dir", "{workdir}"]}})
+    tools_d = tmp_path / "tools.d"
+    tools_d.mkdir()
+    (tools_d / "cbomkit-theia.yaml").write_text(yaml.safe_dump(spec))
+    cfg = {"baseline": {"repo": str(corpus)}, "results": {"dir": str(tmp_path / "results"), "latest_symlink": False},
+           "tools": {"enabled": ["cbomkit-theia"], "cache_dir": str(tmp_path / "cache"), "dir": str(tools_d)}}
+    (tmp_path / "orchestrator.yaml").write_text(yaml.safe_dump(cfg))
+    config = Config.load(tmp_path / "orchestrator.yaml")
+
+    run_dir = Runner(config, run_id="crash").execute()
+    doc = evaluate_run(run_dir, config)
+    assert doc["coverage"]["cbomkit-theia"] == {"Python": "failed"}
+    _print_summary(doc)
+    out = capsys.readouterr().out
+    assert "runs without a usable CBOM (not scored" in out
+    assert "cbomkit-theia on Python: failed - the tool wrote nothing to stdout" in out
+    assert "(exit 2)" in out and "log: logs/cbomkit-theia/Python.log" in out
+    assert "nil pointer" in (run_dir / "logs" / "cbomkit-theia" / "Python.log").read_text()
+
+
+def test_unusable_runs_are_grouped(capsys):
+    from orchestrator.cli import _print_unusable_runs
+    doc = {"run": {"config": {"scoring": {"treat_failed_as_zero": True}}}, "runs": [
+        {"tool": "cbom-lens", "case": c, "status": "install-failed", "notes": ["go build failed"]}
+        for c in ("Python", "Java")] + [
+        {"tool": "cryptoscan", "case": "Go", "status": "ok", "notes": []},
+        {"tool": "cdxgen", "case": "Artifacts", "status": "unsupported", "notes": ["no Artifacts"]}]}
+    _print_unusable_runs(doc)
+    out = capsys.readouterr().out.splitlines()
+    assert out[0].startswith("runs without a usable CBOM (failed and timed-out runs are scored as finding nothing)")
+    assert out[1] == "  cbom-lens on Python, Java: install-failed - go build failed"
+    assert len(out) == 3 and out[2] == ""
+    _print_unusable_runs({"runs": [{"tool": "x", "case": "Go", "status": "ok"}]})
+    assert capsys.readouterr().out == ""

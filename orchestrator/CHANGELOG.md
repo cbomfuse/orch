@@ -45,6 +45,10 @@
   - The oracle declares `Artifacts`; reports show "files" as the program of an artifact case.
   Re-scoring stored outputs for the five program cases reproduces the 1.0 ledger for every tool
   whose certificate findings name the corpus certificate or nothing.
+- `orchestrator run` and `evaluate` list the runs that left no usable CBOM (failed, timeout,
+  install-failed) under the summary table, with their notes and log.  They are not scored by default,
+  so a tool that crashed on the `Artifacts` case (CBOMKit-Theia 1.1.2 panics on a DER `.p7b`) showed
+  only the program cases, where it finds nothing, and a score of 0 with no hint why.
 
 ## 0.1.0 — 2026-11-05
 

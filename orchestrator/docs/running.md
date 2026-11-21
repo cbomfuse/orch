@@ -134,8 +134,15 @@ queries; `orchestrator tools show <tool>` prints the effective spec.
 * **A tool produced output but the run is `failed`** — see `logs/<tool>/<case>.log`; a non-JSON file
   or a missing output path are the usual causes.  `orchestrator normalize <file>` shows how a file is
   interpreted.
+* **A tool scores 0 although it should find something** — look under the summary table: runs that left
+  no usable CBOM (a crash, no output, a timeout, a failed install) are listed there with their log, and
+  they are not scored unless `scoring.treat_failed_as_zero` is set.  A tool that crashed on its only
+  meaningful case therefore shows the scores of the cases where it found nothing.
 * **`cbomkit-theia` is `failed` with "the tool wrote nothing to stdout"** — theia logs `Could not scan
-  dir` and still exits 0; the reason is in the stderr part of `logs/cbomkit-theia/<case>.log`.
+  dir` and still exits 0; the reason is in the stderr part of `logs/cbomkit-theia/<case>.log`.  A
+  `panic: runtime error: invalid memory address or nil pointer dereference` from `parsePKCS7FromPath`
+  (exit 2) means a DER-encoded `.p7b`/`.p7c` file: theia 1.1.2 reads PKCS#7 only PEM-armoured, and the
+  panic ends the whole scan.  The baseline's `Artifacts` case ships its bundle as PEM for that reason.
 * **`cbom-lens` is `timeout`** — in 1.1.1 a scan that fails leaves `cbom-lens run` waiting rather than
   exiting (manual mode returns only upload errors), so the orchestrator stops it after
   `timeout_seconds` (300).  `logs/cbom-lens/<case>.log` has the `scan have failed` line and its reason.

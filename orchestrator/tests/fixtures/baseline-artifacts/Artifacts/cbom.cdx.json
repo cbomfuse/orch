@@ -5,7 +5,7 @@
   "serialNumber": "urn:uuid:06de8c45-2e47-58b8-9f0a-8c18b745f822",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-11-21T04:01:27Z",
+    "timestamp": "2026-11-21T12:27:14Z",
     "tools": {
       "components": [
         {
@@ -82,13 +82,17 @@
           },
           {
             "location": "pki/fullchain.p7b",
+            "line": 1,
+            "offset": 0,
             "symbol": "1.2.840.113549.1.1.11",
-            "additionalContext": "id=AR-046; relation=direct; role=alg:signatureAlgorithm; scenario=A02; scope=PKCS#7 certificate 2 > signatureAlgorithm; encoding=PKCS#7 DER; encrypted=false; byteRange=836-1809"
+            "additionalContext": "id=AR-050; relation=direct; role=alg:signatureAlgorithm; scenario=A02; scope=PEM block 1 (PKCS7) > certificate 2 > signatureAlgorithm; encoding=PEM PKCS#7; encrypted=false; end=69:20; charRange=0-4340; byteRange=0-4340"
           },
           {
             "location": "pki/fullchain.p7b",
+            "line": 1,
+            "offset": 0,
             "symbol": "1.2.840.113549.1.1.11",
-            "additionalContext": "id=AR-051; relation=direct; role=alg:signatureAlgorithm; scenario=A02; scope=PKCS#7 certificate 3 > signatureAlgorithm; encoding=PKCS#7 DER; encrypted=false; byteRange=1809-3172"
+            "additionalContext": "id=AR-051; relation=direct; role=alg:signatureAlgorithm; scenario=A02; scope=PEM block 1 (PKCS7) > certificate 3 > signatureAlgorithm; encoding=PEM PKCS#7; encrypted=false; end=69:20; charRange=0-4340; byteRange=0-4340"
           },
           {
             "location": "keys/backup-rsa3072.enc.pem",
@@ -212,8 +216,10 @@
           },
           {
             "location": "pki/fullchain.p7b",
+            "line": 1,
+            "offset": 0,
             "symbol": "1.2.840.10045.4.3.3",
-            "additionalContext": "id=AR-041; relation=direct; role=alg:signatureAlgorithm; scenario=A02; scope=PKCS#7 certificate 1 > signatureAlgorithm; encoding=PKCS#7 DER; encrypted=false; byteRange=45-836"
+            "additionalContext": "id=AR-049; relation=direct; role=alg:signatureAlgorithm; scenario=A02; scope=PEM block 1 (PKCS7) > certificate 1 > signatureAlgorithm; encoding=PEM PKCS#7; encrypted=false; end=69:20; charRange=0-4340; byteRange=0-4340"
           },
           {
             "location": "pki/api.der",
@@ -1487,8 +1493,10 @@
           },
           {
             "location": "pki/fullchain.p7b",
+            "line": 1,
+            "offset": 0,
             "symbol": "1.2.840.113549.1.1.1",
-            "additionalContext": "id=AR-039; relation=direct; role=alg:subjectPublicKeyInfo; scenario=A02; scope=PKCS#7 certificate 1 > subjectPublicKeyInfo; encoding=PKCS#7 DER; encrypted=false; byteRange=45-836"
+            "additionalContext": "id=AR-041; relation=direct; role=alg:subjectPublicKeyInfo; scenario=A02; scope=PEM block 1 (PKCS7) > certificate 1 > subjectPublicKeyInfo; encoding=PEM PKCS#7; encrypted=false; end=69:20; charRange=0-4340; byteRange=0-4340"
           },
           {
             "location": "keystores/truststore.jks",
@@ -1569,8 +1577,10 @@
           },
           {
             "location": "pki/fullchain.p7b",
+            "line": 1,
+            "offset": 0,
             "symbol": "1.2.840.113549.1.1.1",
-            "additionalContext": "id=AR-049; relation=direct; role=alg:subjectPublicKeyInfo; scenario=A02; scope=PKCS#7 certificate 3 > subjectPublicKeyInfo; encoding=PKCS#7 DER; encrypted=false; byteRange=1809-3172"
+            "additionalContext": "id=AR-047; relation=direct; role=alg:subjectPublicKeyInfo; scenario=A02; scope=PEM block 1 (PKCS7) > certificate 3 > subjectPublicKeyInfo; encoding=PEM PKCS#7; encrypted=false; end=69:20; charRange=0-4340; byteRange=0-4340"
           },
           {
             "location": "keystores/truststore.jks",
@@ -1748,8 +1758,10 @@
           },
           {
             "location": "pki/fullchain.p7b",
+            "line": 1,
+            "offset": 0,
             "symbol": "1.2.840.10045.2.1",
-            "additionalContext": "id=AR-044; relation=direct; role=alg:subjectPublicKeyInfo; scenario=A02; scope=PKCS#7 certificate 2 > subjectPublicKeyInfo; encoding=PKCS#7 DER; encrypted=false; byteRange=836-1809"
+            "additionalContext": "id=AR-044; relation=direct; role=alg:subjectPublicKeyInfo; scenario=A02; scope=PEM block 1 (PKCS7) > certificate 2 > subjectPublicKeyInfo; encoding=PEM PKCS#7; encrypted=false; end=69:20; charRange=0-4340; byteRange=0-4340"
           },
           {
             "location": "keystores/client.p12",
@@ -1888,23 +1900,31 @@
           },
           {
             "location": "pki/fullchain.p7b",
+            "line": 1,
+            "offset": 0,
             "symbol": "1.2.840.113549.1.1.11",
-            "additionalContext": "id=AR-043; relation=direct; role=alg:signatureAlgorithm; scenario=A02; scope=PKCS#7 certificate 2 > signatureAlgorithm; encoding=PKCS#7 DER; encrypted=false; byteRange=836-1809"
+            "additionalContext": "id=AR-043; relation=direct; role=alg:signatureAlgorithm; scenario=A02; scope=PEM block 1 (PKCS7) > certificate 2 > signatureAlgorithm; encoding=PEM PKCS#7; encrypted=false; end=69:20; charRange=0-4340; byteRange=0-4340"
           },
           {
             "location": "pki/fullchain.p7b",
+            "line": 1,
+            "offset": 0,
             "symbol": "1.2.840.113549.1.1.11",
-            "additionalContext": "id=AR-046; relation=parameter:sha-256; role=alg:signatureAlgorithm; scenario=A02; scope=PKCS#7 certificate 2 > signatureAlgorithm; encoding=PKCS#7 DER; encrypted=false; byteRange=836-1809"
+            "additionalContext": "id=AR-046; relation=direct; role=alg:signatureAlgorithm; scenario=A02; scope=PEM block 1 (PKCS7) > certificate 3 > signatureAlgorithm; encoding=PEM PKCS#7; encrypted=false; end=69:20; charRange=0-4340; byteRange=0-4340"
           },
           {
             "location": "pki/fullchain.p7b",
+            "line": 1,
+            "offset": 0,
             "symbol": "1.2.840.113549.1.1.11",
-            "additionalContext": "id=AR-048; relation=direct; role=alg:signatureAlgorithm; scenario=A02; scope=PKCS#7 certificate 3 > signatureAlgorithm; encoding=PKCS#7 DER; encrypted=false; byteRange=1809-3172"
+            "additionalContext": "id=AR-050; relation=parameter:sha-256; role=alg:signatureAlgorithm; scenario=A02; scope=PEM block 1 (PKCS7) > certificate 2 > signatureAlgorithm; encoding=PEM PKCS#7; encrypted=false; end=69:20; charRange=0-4340; byteRange=0-4340"
           },
           {
             "location": "pki/fullchain.p7b",
+            "line": 1,
+            "offset": 0,
             "symbol": "1.2.840.113549.1.1.11",
-            "additionalContext": "id=AR-051; relation=parameter:sha-256; role=alg:signatureAlgorithm; scenario=A02; scope=PKCS#7 certificate 3 > signatureAlgorithm; encoding=PKCS#7 DER; encrypted=false; byteRange=1809-3172"
+            "additionalContext": "id=AR-051; relation=parameter:sha-256; role=alg:signatureAlgorithm; scenario=A02; scope=PEM block 1 (PKCS7) > certificate 3 > signatureAlgorithm; encoding=PEM PKCS#7; encrypted=false; end=69:20; charRange=0-4340; byteRange=0-4340"
           },
           {
             "location": "keystores/client.p12",
@@ -2079,13 +2099,17 @@
           },
           {
             "location": "pki/fullchain.p7b",
+            "line": 1,
+            "offset": 0,
             "symbol": "1.2.840.10045.4.3.3",
-            "additionalContext": "id=AR-038; relation=direct; role=alg:signatureAlgorithm; scenario=A02; scope=PKCS#7 certificate 1 > signatureAlgorithm; encoding=PKCS#7 DER; encrypted=false; byteRange=45-836"
+            "additionalContext": "id=AR-040; relation=direct; role=alg:signatureAlgorithm; scenario=A02; scope=PEM block 1 (PKCS7) > certificate 1 > signatureAlgorithm; encoding=PEM PKCS#7; encrypted=false; end=69:20; charRange=0-4340; byteRange=0-4340"
           },
           {
             "location": "pki/fullchain.p7b",
+            "line": 1,
+            "offset": 0,
             "symbol": "1.2.840.10045.4.3.3",
-            "additionalContext": "id=AR-041; relation=parameter:sha-384; role=alg:signatureAlgorithm; scenario=A02; scope=PKCS#7 certificate 1 > signatureAlgorithm; encoding=PKCS#7 DER; encrypted=false; byteRange=45-836"
+            "additionalContext": "id=AR-049; relation=parameter:sha-384; role=alg:signatureAlgorithm; scenario=A02; scope=PEM block 1 (PKCS7) > certificate 1 > signatureAlgorithm; encoding=PEM PKCS#7; encrypted=false; end=69:20; charRange=0-4340; byteRange=0-4340"
           },
           {
             "location": "pki/api.der",
@@ -2279,8 +2303,10 @@
           },
           {
             "location": "pki/fullchain.p7b",
+            "line": 1,
+            "offset": 0,
             "symbol": "certificates",
-            "additionalContext": "id=AR-047; relation=direct; role=obj:x509; scenario=A02; scope=PKCS#7 certificate 3; encoding=PKCS#7 DER; encrypted=false; byteRange=1809-3172"
+            "additionalContext": "id=AR-039; relation=direct; role=obj:x509; scenario=A02; scope=PEM block 1 (PKCS7) > certificate 3; encoding=PEM PKCS#7; encrypted=false; end=69:20; charRange=0-4340; byteRange=0-4340"
           },
           {
             "location": "keystores/truststore.jks",
@@ -2354,8 +2380,10 @@
           },
           {
             "location": "pki/fullchain.p7b",
+            "line": 1,
+            "offset": 0,
             "symbol": "certificates",
-            "additionalContext": "id=AR-042; relation=direct; role=obj:x509; scenario=A02; scope=PKCS#7 certificate 2; encoding=PKCS#7 DER; encrypted=false; byteRange=836-1809"
+            "additionalContext": "id=AR-038; relation=direct; role=obj:x509; scenario=A02; scope=PEM block 1 (PKCS7) > certificate 2; encoding=PEM PKCS#7; encrypted=false; end=69:20; charRange=0-4340; byteRange=0-4340"
           },
           {
             "location": "keystores/client.p12",
@@ -2422,8 +2450,10 @@
           },
           {
             "location": "pki/fullchain.p7b",
+            "line": 1,
+            "offset": 0,
             "symbol": "certificates",
-            "additionalContext": "id=AR-037; relation=direct; role=obj:x509; scenario=A02; scope=PKCS#7 certificate 1; encoding=PKCS#7 DER; encrypted=false; byteRange=45-836"
+            "additionalContext": "id=AR-037; relation=direct; role=obj:x509; scenario=A02; scope=PEM block 1 (PKCS7) > certificate 1; encoding=PEM PKCS#7; encrypted=false; end=69:20; charRange=0-4340; byteRange=0-4340"
           }
         ]
       },
@@ -3020,8 +3050,10 @@
           },
           {
             "location": "pki/fullchain.p7b",
+            "line": 1,
+            "offset": 0,
             "symbol": "subjectPublicKeyInfo",
-            "additionalContext": "id=AR-050; relation=direct; role=obj:spki; scenario=A02; scope=PKCS#7 certificate 3 > subjectPublicKeyInfo; encoding=PKCS#7 DER; encrypted=false; byteRange=1809-3172"
+            "additionalContext": "id=AR-048; relation=direct; role=obj:spki; scenario=A02; scope=PEM block 1 (PKCS7) > certificate 3 > subjectPublicKeyInfo; encoding=PEM PKCS#7; encrypted=false; end=69:20; charRange=0-4340; byteRange=0-4340"
           },
           {
             "location": "keystores/truststore.jks",
@@ -3140,8 +3172,10 @@
           },
           {
             "location": "pki/fullchain.p7b",
+            "line": 1,
+            "offset": 0,
             "symbol": "subjectPublicKeyInfo",
-            "additionalContext": "id=AR-045; relation=direct; role=obj:spki; scenario=A02; scope=PKCS#7 certificate 2 > subjectPublicKeyInfo; encoding=PKCS#7 DER; encrypted=false; byteRange=836-1809"
+            "additionalContext": "id=AR-045; relation=direct; role=obj:spki; scenario=A02; scope=PEM block 1 (PKCS7) > certificate 2 > subjectPublicKeyInfo; encoding=PEM PKCS#7; encrypted=false; end=69:20; charRange=0-4340; byteRange=0-4340"
           },
           {
             "location": "keystores/client.p12",
@@ -3260,8 +3294,10 @@
           },
           {
             "location": "pki/fullchain.p7b",
+            "line": 1,
+            "offset": 0,
             "symbol": "subjectPublicKeyInfo",
-            "additionalContext": "id=AR-040; relation=direct; role=obj:spki; scenario=A02; scope=PKCS#7 certificate 1 > subjectPublicKeyInfo; encoding=PKCS#7 DER; encrypted=false; byteRange=45-836"
+            "additionalContext": "id=AR-042; relation=direct; role=obj:spki; scenario=A02; scope=PEM block 1 (PKCS7) > certificate 1 > subjectPublicKeyInfo; encoding=PEM PKCS#7; encrypted=false; end=69:20; charRange=0-4340; byteRange=0-4340"
           }
         ]
       },

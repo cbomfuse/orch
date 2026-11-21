@@ -174,6 +174,29 @@ def _print_summary(doc: dict) -> None:
               f"{fmt(s.get('recall')):>7} {fmt(s.get('precision')):>6} {fmt(s.get('completeness')):>6} "
               f"{fmt(s.get('correctness')):>6} {fmt(s.get('locality')):>6}  {s.get('falsePositives')}")
     print()
+    _print_unusable_runs(doc)
+
+
+def _print_unusable_runs(doc: dict) -> None:
+    """Runs that left no usable CBOM (a crash, no output, a timeout, a failed install).  The runner reports
+    them at INFO level only, and a tool that crashes on one case looks like a tool that finds nothing."""
+    groups: dict = {}
+    for r in doc.get("runs") or []:
+        if r.get("status") in ("failed", "timeout", "install-failed"):
+            key = (r.get("tool"), r.get("status"), "; ".join(r.get("notes") or []) or "no details")
+            groups.setdefault(key, []).append(r)
+    if not groups:
+        return
+    scoring = ((doc.get("run") or {}).get("config") or {}).get("scoring") or {}
+    if scoring.get("treat_failed_as_zero"):
+        print("runs without a usable CBOM (failed and timed-out runs are scored as finding nothing):")
+    else:
+        print("runs without a usable CBOM (not scored; scoring.treat_failed_as_zero counts them as finding nothing):")
+    for (tool, status, notes), runs in sorted(groups.items()):
+        cases = ", ".join(str(r.get("case")) for r in runs)
+        logs = [r["log"] for r in runs if r.get("log")]
+        print(f"  {tool} on {cases}: {status} - {notes}" + (f" (log: {logs[0]})" if len(logs) == 1 else ""))
+    print()
 
 
 def cmd_report(args) -> int:
