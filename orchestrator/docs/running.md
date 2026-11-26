@@ -9,6 +9,7 @@
 | Node.js ≥ 24 | `cdxgen` with `--launcher local` | installed into `.orchestrator/cache/cdxgen` via npm |
 | Go ≥ 1.21 | `cryptoscan`, `cbom-lens` (their only launcher); `cbomkit-theia` with `--launcher local` | built into `.orchestrator/cache/<tool>/<version>` (`go install`; cbom-lens with `go build` from a checkout); `GOTOOLCHAIN=auto` fetches the Go release a tool's `go.mod` requires (1.26.9 for cbom-lens 1.1.1) |
 | ~1 GB disk, Python venv | `cryptobom-forge` | the CodeQL bundle (CLI + query packs) is downloaded once into `.orchestrator/cache/cryptobom-forge/codeql/<version>` |
+| [Ollama](https://ollama.com/download) ≥ 0.5 and a model | `ollama` | `orchestrator tools install ollama` pulls the model (default `qwen3.5:4b`, 3.4 GB), which a 6 GB GPU such as an RTX 3050 holds with its 16K context; without a GPU it runs on the CPU, much more slowly |
 | `GITHUB_TOKEN` (optional) | version resolution | lifts the unauthenticated API limit; without it `git ls-remote` is used, which needs no token |
 
 CBOMkit has no local launcher: its jar depends on packages published on GitHub Packages, so the
@@ -20,7 +21,7 @@ release image is the reproducible artefact.
 orchestrator init                     # write orchestrator.yaml + tools.d/
 orchestrator baseline sync|cases|info
 orchestrator tools list|show <tool>|resolve [tool…]|install [tool…] [--pin tool=version] [--launcher …]
-orchestrator run [--tool T]… [--case C]… [--pin tool=version]… [--launcher docker|local]
+orchestrator run [--tool T]… [--skip-tool T]… [--case C]… [--pin tool=version]… [--launcher docker|local]
                  [--offline] [--skip-install] [--run-id ID] [--fail-fast] [--no-evaluate]
                  [--baseline-ref REF] [--baseline-repo URL|PATH]
 orchestrator evaluate <run> [--baseline PATH]     # (re)score raw outputs; e.g. after a baseline update
@@ -40,7 +41,7 @@ only the tools that define that launcher: `cbomkit` stays on Docker, `cryptoscan
 Newest versions of everything, nightly:
 
 ```bash
-orchestrator -v run            # resolves, pulls/installs, scans 5 cases × 6 tools, evaluates, exports
+orchestrator -v run            # resolves, pulls/installs, scans 6 cases × 7 tools, evaluates, exports
 ```
 
 Reproduce a previous run's versions:
@@ -48,7 +49,7 @@ Reproduce a previous run's versions:
 ```bash
 jq '.tools | map_values(.tag // .version)' results/20261105-213000/manifest.json
 orchestrator run --pin cbomkit=v2.3.0 --pin cdxgen=v13.6.0 --pin cryptobom-forge=1.1.0 --pin codeql=codeql-bundle-v2.27.4 \
-                 --pin cbomkit-theia=v1.1.2 --pin cryptoscan=v1.5.0 --pin cbom-lens=1.1.1
+                 --pin cbomkit-theia=v1.1.2 --pin cryptoscan=v1.5.0 --pin cbom-lens=1.1.1 --pin ollama=qwen3.5:4b
 ```
 
 The baseline changed (new scenario, corrected ground truth): re-score without re-running tools:
@@ -56,6 +57,14 @@ The baseline changed (new scenario, corrected ground truth): re-score without re
 ```bash
 orchestrator baseline sync
 orchestrator evaluate 20261105-213000 --baseline .orchestrator/baseline
+```
+
+The LLM with another model than `qwen3.5:4b`, and a quick run without it:
+
+```bash
+orchestrator run --tool ollama --pin ollama=qwen3.5:9b --run-id llm-qwen9b      # 6.6 GB: a GPU with 8 GB
+orchestrator runs diff latest llm-qwen9b           # with the last full run, which used qwen3.5:4b
+orchestrator run --skip-tool ollama
 ```
 
 Only one tool, only Java, keep the workspaces for debugging:
@@ -118,6 +127,48 @@ orchestrator run --tool cbomkit --case Java --run-id cbomkit-java --skip-install
   code.  CBOM-Lens names itself in `metadata.component`, which the orchestrator accepts as the
   self-reported tool because the name is one of its aliases.
 
+* **ollama** — a local LLM, served by [Ollama](https://ollama.com), as a generator, enabled by
+  default (`--skip-tool ollama` leaves it out of a run).  The tool version is the model tag
+  (`options.model`, default `qwen3.5:4b`; `--pin ollama=<tag>` scans with another model), and the
+  manifest records the model's digest, size and quantisation, the Ollama version, the prompt's hash and
+  the decoding settings.  `tools install` runs `ollama pull` (through the API when the CLI is not on
+  `PATH` or the server runs on another machine).  When nothing answers on `options.host` (default
+  `$OLLAMA_HOST`, else `127.0.0.1:11434`) and `ollama` is on `PATH`, `ollama serve` is started for the
+  run and stopped after it (`serve: never` turns that off; the server's log is
+  `.orchestrator/cache/ollama/ollama-serve.log`).
+  Each text file of the case workspace is shown to the model as a numbered listing, with the
+  instructions in `orchestrator/data/ollama/system-prompt.md`, and its answer is constrained to a JSON
+  schema (Ollama's structured outputs) whose enumerations are CycloneDX 1.6's: asset types, primitives,
+  crypto functions, material and protocol types.  A request holds up to 120 lines (`chunk_lines`) and
+  as many characters as `num_ctx` leaves after `num_predict` (`chunk_chars`); long files are cut into
+  overlapping windows and small ones packed together.  The case's own `README` is left out because the
+  corpus documents the ground truth in it, binary files (keystores, DER) are skipped, and base64 inside
+  PEM armour is shown as `[base64 data]`.  Requests run at temperature 0 with a fixed seed and thinking
+  off (`think`; gpt-oss cannot switch it off and gets level `low`), and with Ollama's `truncate` and
+  `shift` off, so a listing too long for the context is refused rather than losing its beginning (the
+  instructions) and is retried in two halves, like an answer cut off at `num_predict` or one that is
+  not valid JSON.  A finding names a file of its listing (the schema allows no other) and a line, which
+  its quoted evidence corrects by up to three lines; findings become one component per asset with an
+  occurrence per line, `…Ref` links between them, and components that only a reference implies (a
+  certificate's signature algorithm) carry `cbom-orchestrator:ollama:implied`.  Every request and
+  answer is kept in `raw/ollama/<case>/llm-transcript.jsonl`.  Answers are cached under the hash of the
+  request and the model digest (`.orchestrator/cache/ollama/responses`), so a re-run with the same model,
+  prompt and settings repeats them (`cache: false` asks again).  Models that run on ollama.com (cloud
+  tags) are refused unless `allow_remote` is set, since the code would leave the machine.  To compare
+  models, copy the spec to `tools.d/` under another id (`ollama-gpt-oss`, with `options.model:
+  gpt-oss:20b` and `twocbom.aliases` of its own): each model is then a tool of its own in the scorecard
+  and in 2CBOM's `tools.json`, where the LLM is exported as `static-source`.
+  The default model, Qwen3.5 4B, is Apache-2.0, has a 256K context and takes 3.4 GB at Q4_K_M.
+  Qwen3.5 keeps keys and values in one layer of four, so the 16K context adds about 0.5 GB and the
+  model runs wholly on a 6 GB GPU such as an RTX 3050.  With 8 GB or more, `qwen3.5:9b` (6.6 GB) reads
+  code better; on a 6 GB card it spills onto the CPU and is several times slower.  With 24 GB,
+  `qwen3.6:35b` (a mixture of experts with 3B active parameters) or `qwen3-coder:30b` are stronger
+  choices.  Expect tens of minutes for the corpus on a GPU and hours on a CPU; `timeout_seconds` is
+  4 hours a case.  After the first fresh answer the run asks Ollama where the model sits
+  (`/api/ps`) and warns once when it is not wholly in GPU memory; the manifest records it as
+  `placement` (`gpu`, `split` or `cpu`).  Because answers are cached, a later run on an unchanged
+  corpus takes seconds, and a run that was cut short resumes where it stopped.
+
 Edit `orchestrator/data/tools/<tool>.yaml` (or override it in `tools.d/`) to change flags, images or
 queries; `orchestrator tools show <tool>` prints the effective spec.
 
@@ -157,6 +208,18 @@ queries; `orchestrator tools show <tool>` prints the effective spec.
 * **`cbom-lens` is `timeout`** — in 1.1.1 a scan that fails leaves `cbom-lens run` waiting rather than
   exiting (manual mode returns only upload errors), so the orchestrator stops it after
   `timeout_seconds` (300).  `logs/cbom-lens/<case>.log` has the `scan have failed` line and its reason.
+* **`orchestrator run` takes hours** — the LLM is on the CPU (the run printed `WARNING … runs on the
+  CPU …`) or only partly in GPU memory.  `--skip-tool ollama` leaves it out; otherwise a GPU, a smaller
+  model (`--pin ollama=qwen3.5:2b`, 2.7 GB), or patience: the answers are cached for the next run.
+* **`ollama` is `failed` with "no Ollama server answers"** — install Ollama, start `ollama serve`, or
+  point `options.host` / `OLLAMA_HOST` at a running server.  With `serve: auto` the orchestrator starts
+  `ollama serve` itself when the CLI is on `PATH`.
+* **`ollama` notes say `failed: <file>:<lines>: … context length …`** — the listing did not fit
+  `num_ctx` even after it was halved down to `min_chunk_lines`; raise `num_ctx` (it costs memory) or
+  lower `chunk_chars`.  `… cut off by num_predict …` in the transcript is the same for the answer.
+* **The LLM's results changed although its version did not** — cached answers repeat exactly; fresh
+  ones depend, even at temperature 0, on the model digest (a re-pulled tag can change it), the Ollama
+  version, the hardware and `parallel`.  Pin `options.model_digest` to fail on a changed model.
 * **A language directory is missing from the run** — `baseline.include_cases`/`exclude_cases`, or
   the directory has no `ground-truth.json`.
 * **cdxgen, CBOMkit and cryptobom-forge are `unsupported` on `Artifacts`** — that case holds

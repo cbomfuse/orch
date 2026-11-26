@@ -34,6 +34,13 @@ scans files rather than source code.
 2CBOM sees its CBOMs as `unknown` until `extract_tool` also accepts a `metadata.component` whose name is a
 known alias — the rule the orchestrator applies to record CBOM-Lens's self-reported version.
 
+The `ollama` tool is a model, not a scanner: its CBOMs name the spec id in `metadata.tools` and the
+model tag as the version, so 2CBOM attributes them like any other tool's, and its `trust` measures that
+model with that prompt and those settings on the corpus.  It is exported as `static-source`, the closest
+of 2CBOM's detection methods.  A copy of the spec that runs another model (see
+[running](running.md#how-each-built-in-tool-is-run)) needs `twocbom.aliases` of its own, or both
+entries claim `ollama`.
+
 ## 2. Category-aware reconciliation (a rule-level hook)
 
 `tools.json` carries one trust number per tool.  The scorecard knows that CBOMkit may be excellent
@@ -66,7 +73,7 @@ r.explanation    # human-readable evidence trail
 
 | 2CBOM | orchestrator |
 |---|---|
-| `Source.tool` (after alias resolution) | `tool_a` / `tool_b` — the spec ids (`cbomkit`, `cdxgen`, `cryptobom-forge`, `cbomkit-theia`, `cryptoscan`, `cbom-lens`) |
+| `Source.tool` (after alias resolution) | `tool_a` / `tool_b` — the spec ids (`cbomkit`, `cdxgen`, `cryptobom-forge`, `cbomkit-theia`, `cryptoscan`, `cbom-lens`, `ollama`) |
 | asset type of the canonical asset | `assetType` facet |
 | `primitive` / material `type` / protocol `type` | `subtype` facet |
 | descriptor `family` | `family` facet (lexicon spelling: `aes`, `rsa`, `sha2`, `ml-kem`, …) |

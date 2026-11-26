@@ -138,7 +138,7 @@ def cmd_run(args) -> int:
     config = _config(args)
     runner = Runner(config, tools=args.tool or None, cases=args.case or None, pins=_parse_pins(args.pin),
                     launcher=args.launcher, offline=args.offline, run_id=args.run_id, skip_install=args.skip_install,
-                    keep_going=None if not args.fail_fast else False)
+                    keep_going=None if not args.fail_fast else False, skip_tools=args.skip_tool)
     run_dir = runner.execute()
     print(f"run directory: {run_dir}")
     if args.no_evaluate:
@@ -165,12 +165,15 @@ def cmd_evaluate(args) -> int:
 
 
 def _print_summary(doc: dict) -> None:
+    summary = doc.get("summary") or {}
+    versions = {t: str((doc.get("tools", {}).get(t) or {}).get("version") or "?") for t in summary}
+    w = min(32, max([14, *map(len, versions.values())]))      # a model tag such as qwen3-coder:30b is longer
     print()
-    print(f"{'tool':18} {'version':14} {'score':>6} {'recall':>7} {'prec':>6} {'compl':>6} {'corr':>6} {'loc':>6}  FPs")
-    for tool, s in sorted((doc.get("summary") or {}).items()):
-        ver = (doc.get("tools", {}).get(tool) or {}).get("version") or "?"
+    print(f"{'tool':18} {'version':{w}} {'score':>6} {'recall':>7} {'prec':>6} {'compl':>6} {'corr':>6} {'loc':>6}  FPs")
+    for tool, s in sorted(summary.items()):
+        ver = versions[tool]
         fmt = lambda v: "   –" if v is None else f"{100 * v:5.0f}%"  # noqa: E731
-        print(f"{tool:18} {str(ver)[:14]:14} {('%.3f' % s['score']) if s.get('score') is not None else '    –':>6} "
+        print(f"{tool:18} {ver[:w]:{w}} {('%.3f' % s['score']) if s.get('score') is not None else '    –':>6} "
               f"{fmt(s.get('recall')):>7} {fmt(s.get('precision')):>6} {fmt(s.get('completeness')):>6} "
               f"{fmt(s.get('correctness')):>6} {fmt(s.get('locality')):>6}  {s.get('falsePositives')}")
     print()
@@ -332,6 +335,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     s = sub.add_parser("run", help="run the benchmark (sync baseline, resolve/install tools, scan, evaluate)")
     s.add_argument("--tool", action="append", help="tool id (repeatable; default: tools.enabled)")
+    s.add_argument("--skip-tool", action="append", help="leave a tool out (repeatable), e.g. --skip-tool ollama")
     s.add_argument("--case", action="append", help="case id or language (repeatable; default: all)")
     s.add_argument("--pin", action="append", help="tool=version (repeatable)")
     s.add_argument("--launcher", choices=["docker", "local"])

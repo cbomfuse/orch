@@ -10,7 +10,9 @@ baseline (ground truth)        tools (newest GitHub release)                  2C
 │ Python Java Go TS │ ───────▶ │ CBOMkit  │ cdxgen │ cryptobom-forge    │      │  "A says AES-128-GCM,
 │ C#  Artifacts  …  │          ├──────────┴────┬───┴────────┬───────────┤      │   B says AES-256-GCM
 └───────────────────┘          │ CBOMkit-theia │ CryptoScan │ CBOM-Lens │      │   — whom do I trust?"
-                               └───────────────┴────────────┴───────────┘      │
+                               ├───────────────┴────────────┴───────────┤      │
+                               │ a local LLM via Ollama: qwen3.5:4b     │      │
+                               └────────────────────────────────────────┘      │
                         normalise → match → score per category                 │
                                    │                                           ▼
                        scorecard.json · priors.json · report.md · twocbom/tools.json
@@ -46,6 +48,7 @@ The reference CBOM shipped with the corpus scores 1.000 on every case through th
 
 ```bash
 pip install -e .                       # Python >= 3.10; needs git; Docker for cbomkit/cdxgen/cbomkit-theia; Go for cryptoscan/cbom-lens
+                                       # and Ollama (https://ollama.com/download) for ollama, the local LLM
 orchestrator baseline sync             # clones cbomfuse/baseline into .orchestrator/baseline
 orchestrator tools resolve             # newest versions, no install
 orchestrator run                       # resolve + install + scan all cases + evaluate + export
@@ -55,6 +58,14 @@ orchestrator reconcile latest --tool-a cbomkit --tool-b cdxgen \
 ```
 
 Without Docker or network, `make selftest` runs the pipeline with the built-in `oracle` tools.
+
+`orchestrator run` also benchmarks a local LLM, `ollama`: with [Ollama](https://ollama.com/download)
+installed, it pulls `qwen3.5:4b` on first use (3.4 GB, which runs wholly on a 6 GB GPU such as an
+RTX 3050), shows it every file of each case, and scores the CBOM assembled from its answers like any
+other tool's.  The first run is slow without a GPU (the run warns when the model is on the CPU);
+answers are cached, so later runs on an unchanged corpus are quick.
+`--skip-tool ollama` leaves it out of a run and `--pin ollama=<model tag>` tries another model; see
+[running](docs/running.md#how-each-built-in-tool-is-run).
 
 Pin versions (`--pin cdxgen=v13.6.0 --pin cbomkit=2.2.0`) to reproduce a run, `--launcher local` to
 avoid Docker where a tool supports it, `orchestrator evaluate <run> --baseline <path>` to re-score
@@ -96,7 +107,8 @@ of hooking `reconcile()` into 2CBOM's settlement order.
 Usually one YAML file in `tools.d/` — repository, how to pick the version, the Docker image or local
 command, the per-language flag, where the output lands (a file, or stdout as with cbomkit-theia). See
 [docs/adding-a-tool.md](docs/adding-a-tool.md).
-Tools that need a pipeline (cryptobom-forge needs CodeQL first) subclass `ToolAdapter`.
+Tools that need a pipeline (cryptobom-forge needs CodeQL first, the LLM needs a model server) subclass
+`ToolAdapter`.
 
 ## Repository layout
 
@@ -104,9 +116,10 @@ Tools that need a pipeline (cryptobom-forge needs CodeQL first) subclass `ToolAd
 orchestrator/            the package
   baseline.py            corpus checkout, case discovery, ground-truth model
   github.py docker.py    version resolution, downloads, container execution
-  tools/                 adapter base, generic YAML adapter, cryptobom-forge pipeline, oracle
+  tools/                 adapter base, generic YAML adapter, cryptobom-forge pipeline, Ollama (LLM), oracle
   data/tools/*.yaml      built-in tool specs (cbomkit, cdxgen, cryptobom-forge, cbomkit-theia, cryptoscan, cbom-lens,
-                         oracle, oracle-noisy)
+                         ollama, oracle, oracle-noisy)
+  data/ollama/           the instructions the LLM is given
   normalize/             lexicon + CycloneDX / IBM-CBOM readers
   evaluate/              matcher, attribute comparison, ledger, scoring, pairwise, statistics
   reconcile.py           Scorecard + reconcile()
@@ -114,7 +127,7 @@ orchestrator/            the package
   runner.py cli.py
 tools.d/                 your tool specs (override or add)
 docs/                    architecture, scoring model, output formats, running, 2CBOM integration
-tests/                   100 tests; fixtures include the baseline's Python case, 2CBOM example CBOMs, a real CryptoScan
+tests/                   140+ tests; fixtures include the baseline's Python case, 2CBOM example CBOMs, a real CryptoScan
                          CBOM and CBOM-Lens's golden CBOM
 ```
 

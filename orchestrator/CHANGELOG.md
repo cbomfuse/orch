@@ -59,6 +59,24 @@
   without that shape (the two that select only the operation) and graph queries are skipped with a
   note.  Every SARIF file is kept next to the CBOM; `extra.sarif` is now a list, and
   `extra.tableQueries` names the table queries.
+- New built-in tool `ollama`: a local LLM, served by Ollama, as a CBOM generator, enabled by default as
+  the seventh generator.  It needs Ollama; the first run pulls the model (3.4 GB) and is slow without a
+  GPU, and the run warns when the model is not in GPU memory.  The model tag is the tool version
+  (`options.model`, default `qwen3.5:4b`, which runs wholly on a 6 GB GPU such as an RTX 3050;
+  `--pin ollama=<tag>`), `tools install` pulls it, and `ollama serve` is started for the run when no
+  local server answers.  Every text file of a case except its `README` (where the corpus documents the
+  ground truth) is shown to the model as a numbered listing with the instructions in
+  `data/ollama/system-prompt.md`; the answers are constrained to a JSON schema with CycloneDX 1.6's
+  enumerations and assembled into a CycloneDX 1.6 CBOM with an occurrence per reported line and `…Ref`
+  links.  Temperature 0, a fixed seed and thinking off; a listing too long for the context (sent with
+  `truncate: false`), an answer cut off at `num_predict` and an answer that is not JSON are retried on
+  the two halves of the listing.  Answers are cached per model digest, every request and answer is kept
+  in `raw/ollama/<case>/llm-transcript.jsonl`, and cloud models are refused unless `allow_remote` is
+  set.  Exported to 2CBOM as `static-source`.
+- `orchestrator run --skip-tool <id>` (repeatable) leaves a tool out of the enabled set; the nightly
+  workflow skips `ollama` unless its `tools` input names it, since hosted runners have no GPU.
+- The summary table's version column widens to the longest version, so a model tag such as
+  `qwen3-coder:30b` is not cut off.
 
 ## 0.1.0 — 2026-11-05
 

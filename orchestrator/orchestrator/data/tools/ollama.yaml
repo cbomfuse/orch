@@ -1,0 +1,55 @@
+# A local LLM as a CBOM generator.  Ollama (https://ollama.com) serves the model; the adapter shows it every
+# text file of a case as a numbered listing, a chunk at a time, asks for the cryptographic assets it sees as
+# JSON constrained by a schema (Ollama's structured outputs), and assembles the answers into a CycloneDX 1.6
+# CBOM.  The instructions are data/ollama/system-prompt.md; orchestrator/tools/ollama.py has the details.
+#
+# The tool version is the model tag: `--pin ollama=qwen3.6:35b` (or tools.pins) scans with another model,
+# and a copy of this file in tools.d/ under another id (say ollama-gpt-oss, options.model: gpt-oss:20b, and
+# twocbom.aliases of its own) adds a second model as a tool of its own, so models are compared like any
+# other tools.  The model digest, the Ollama version, the prompt's hash and the decoding settings go into
+# the manifest and the CBOM.
+#
+# Default model: Qwen3.5 4B (qwen3.5:4b, 3.4 GB at Q4_K_M): Apache-2.0, 256K context, sized for a 6 GB GPU
+# such as an RTX 3050.  Qwen3.5 keeps keys and values in one layer of four, so the 16K context below adds
+# about 0.5 GB and the model stays wholly in GPU memory.  Thinking is switched off: it multiplies the time
+# per request and an inventory needs reading more than reasoning.  With 8 GB or more, qwen3.5:9b (6.6 GB)
+# reads code better; on a 6 GB card it spills onto the CPU and is several times slower.  On a 24 GB GPU,
+# qwen3.6:35b (MoE, 3B active) or qwen3-coder:30b are stronger; gpt-oss:20b cannot switch thinking off (the
+# adapter uses level "low").
+#
+# Enabled by default, as the seventh generator.  It needs Ollama (https://ollama.com/download); the first
+# run pulls the model and is slow: tens of minutes for the corpus on a GPU, hours on a CPU (the run warns
+# when the model is on the CPU).  Answers are cached, so a later run on an unchanged corpus repeats them in
+# seconds, and a run cut short resumes where it stopped.  `orchestrator run --skip-tool ollama` leaves it out.
+id: ollama
+name: Ollama (local LLM)
+repo: https://github.com/ollama/ollama
+adapter: orchestrator.tools.ollama:OllamaAdapter
+description: >-
+  A local LLM served by Ollama, prompted to list the cryptographic assets in each source, build and
+  configuration file.  Reads text only: binary keystores and DER files are skipped.
+launcher: local
+languages: {Python: python, Java: java, Go: go, TypeScript: typescript, C#: csharp, Artifacts: artifacts, "*": any}
+timeout_seconds: 14400        # per case; on a CPU a program case takes hours
+options:
+  model: qwen3.5:4b           # any tag `ollama pull` accepts
+  model_digest: null          # expected digest or prefix (the ID `ollama list` shows); another one fails the install
+  host: null                  # default: $OLLAMA_HOST, else http://127.0.0.1:11434
+  serve: auto                 # start `ollama serve` when no local server answers (never: don't)
+  pull: true                  # pull a missing model during install
+  allow_remote: false         # ollama.com cloud models send the code off this machine
+  think: false                # true, false, or a level the model lists (gpt-oss: low, medium, high)
+  temperature: 0
+  seed: 0
+  num_ctx: 16384              # with qwen3.5:4b about 0.5 GB of keys and values (one layer in four keeps them)
+  num_predict: 8192           # an answer cut off here is retried on the two halves of its chunk
+  keep_alive: 30m
+  parallel: 1                 # >1 needs OLLAMA_NUM_PARALLEL on the server, and may change answers
+  request_timeout: 1800
+  chunk_lines: 120
+  chunk_chars: null           # default: what num_ctx - num_predict leaves for the listing (~3 characters a token)
+  overlap_lines: 12
+  cache: true                 # repeat answers to identical requests (same model digest) from the cache
+twocbom:
+  aliases: [ollama, ollama-llm]
+  detection_method: static-source   # an LLM reading the source; 2CBOM has no method of its own for it

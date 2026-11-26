@@ -65,12 +65,12 @@ def make_adapter(spec: ToolSpec, config: Config, docker=None) -> ToolAdapter:
     return cls(spec, config, docker)
 
 
-def load_adapters(config: Config, only: Optional[list] = None, docker=None) -> dict:
+def load_adapters(config: Config, only: Optional[list] = None, docker=None, skip: Optional[list] = None) -> dict:
+    """Adapters for ``only``, else for ``tools.enabled``, without the tools in ``skip``."""
     specs = load_specs(config)
     enabled = list(only) if only else list(config.get("tools", "enabled", default=[]) or [])
-    adapters: dict = {}
-    for tool_id in enabled:
+    skipped = list(skip or [])
+    for tool_id in enabled + skipped:
         if tool_id not in specs:
             raise KeyError(f"unknown tool {tool_id!r}; known: {', '.join(sorted(specs)) or '(none)'}")
-        adapters[tool_id] = make_adapter(specs[tool_id], config, docker)
-    return adapters
+    return {tool_id: make_adapter(specs[tool_id], config, docker) for tool_id in enabled if tool_id not in skipped}

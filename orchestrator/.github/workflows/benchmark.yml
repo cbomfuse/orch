@@ -41,6 +41,8 @@ jobs:
         run: |
           args=""
           for t in $(echo "${{ github.event.inputs.tools }}" | tr ',' ' '); do args="$args --tool $t"; done
+          # hosted runners have neither a GPU nor Ollama: the LLM runs only when it is named in `tools`
+          [ -n "$args" ] || args="--skip-tool ollama"
           orchestrator -v run --run-id "ci-${{ github.run_id }}" --baseline-ref "${{ github.event.inputs.baseline_ref || 'main' }}" $args
       - name: Job summary
         if: always()

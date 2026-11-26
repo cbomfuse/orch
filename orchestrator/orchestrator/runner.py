@@ -62,13 +62,15 @@ def copy_case(case: Case, workdir: Path) -> None:
 class Runner:
     def __init__(self, config: Config, *, tools: Optional[list] = None, cases: Optional[list] = None,
                  pins: Optional[dict] = None, launcher: Optional[str] = None, offline: bool = False,
-                 run_id: Optional[str] = None, skip_install: bool = False, keep_going: Optional[bool] = None):
+                 run_id: Optional[str] = None, skip_install: bool = False, keep_going: Optional[bool] = None,
+                 skip_tools: Optional[list] = None):
         self.config = config
         if pins:
             config.data.setdefault("tools", {}).setdefault("pins", {}).update(pins)
         if launcher:
             config.data.setdefault("tools", {})["default_launcher"] = launcher
         self.tool_filter = tools
+        self.tool_skip = skip_tools
         self.case_filter = cases
         self.offline = offline
         self.run_id = run_id or make_run_id()
@@ -88,7 +90,7 @@ class Runner:
             cases = [c for c in cases if c.id in wanted or c.language in wanted]
         if not cases:
             raise RuntimeError("no baseline cases selected")
-        adapters = load_adapters(self.config, self.tool_filter, self.docker)
+        adapters = load_adapters(self.config, self.tool_filter, self.docker, skip=self.tool_skip)
         self.run_dir.mkdir(parents=True, exist_ok=True)
         self.manifest = {
             "runId": self.run_id, "startedAt": now_iso(), "finishedAt": None, "host": host_info(),

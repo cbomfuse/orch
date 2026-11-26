@@ -23,7 +23,7 @@ where = ["."]
 include = ["orchestrator*"]
 
 [tool.setuptools.package-data]
-orchestrator = ["data/tools/*.yaml", "data/tools/*.yml"]
+orchestrator = ["data/tools/*.yaml", "data/tools/*.yml", "data/ollama/*.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
